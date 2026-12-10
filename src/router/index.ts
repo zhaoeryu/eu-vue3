@@ -1,5 +1,5 @@
 import nProgress from 'nprogress';
-import type {RouteRecordRaw} from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 
 import 'nprogress/nprogress.css';
 
@@ -15,7 +15,7 @@ nProgress.configure({ showSpinner: false });
 router.beforeEach((to, from, next) => {
   nProgress.start();
   if (to.meta.title) {
-    document.title = to.meta.title as string + ' | ' + defaultSetting.title;
+    document.title = (to.meta.title as string) + ' | ' + defaultSetting.title;
   }
 
   // 检查是否登录
@@ -46,8 +46,12 @@ router.beforeEach((to, from, next) => {
           })
           .catch((err) => {
             // logout
-            console.error(err);
-            next();
+            console.log(err);
+            useUserStore()
+              .logout()
+              .then(() => {
+                next({ path: '/' });
+              });
           });
       } else {
         next();
