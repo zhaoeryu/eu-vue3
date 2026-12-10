@@ -251,6 +251,23 @@ function onRowLog(row: Jobs) {
               </template>
             </template>
           </el-table-column>
+          <el-table-column label="运行环境">
+            <template #default="{ row }">
+              <template v-if="row.runEnv">
+                <el-tag
+                  v-for="env in row.runEnv.split(',')"
+                  :key="env"
+                  size="small"
+                  style="margin-right: 4px"
+                >{{ env }}</el-tag>
+              </template>
+              <el-tag
+                v-else
+                size="small"
+                type="info"
+              >全部环境</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column
             prop="status"
             label="状态"

@@ -3,7 +3,7 @@ import { ElMessage  } from 'element-plus';
 import type {FormInstance} from 'element-plus';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 
-import { add, update } from '@/api/system/job';
+import { add, envList, update } from '@/api/system/job';
 import useLoading from '@/hooks/loading';
 import { useResettableReactive } from '@/hooks/resettable';
 import useVisible from '@/hooks/visible';
@@ -43,6 +43,7 @@ const DEFAULT_FORM = {
   concurrent: 0,
   pauseAfterFailure: 0,
   alarmEmail: null,
+  runEnv: null,
 };
 
 const refForm = useTemplateRef<FormInstance>('refForm');
@@ -57,6 +58,11 @@ const [state, reset] = useResettableReactive({
 // 执行方式：0：springBean，1：class
 const invokeMode = ref('springBean');
 
+// 可选的运行环境
+const envOptions = ref<{ label: string; value: string }[]>([]);
+// 运行环境多选值，提交时拼成英文逗号分隔的字符串
+const runEnvList = ref<string[]>([]);
+
 // const refForm = ref(null)
 const title = computed(() => {
   return state.form.id ? '修改任务' : '新增任务';
@@ -64,8 +70,16 @@ const title = computed(() => {
 
 function open(row: Jobs) {
   reset();
+  loadEnvOptions();
   state.form = Object.assign({ ...DEFAULT_FORM }, row);
+  runEnvList.value = row.runEnv ? row.runEnv.split(',').filter((item) => !!item) : [];
   setVisible(true);
+}
+
+function loadEnvOptions() {
+  envList().then((res) => {
+    envOptions.value = res.data ?? [];
+  });
 }
 
 function onSubmit() {
@@ -73,6 +87,8 @@ function onSubmit() {
     if (!valid) {
       return;
     }
+
+    state.form.runEnv = runEnvList.value.length > 0 ? runEnvList.value.join(',') : null;
 
     setFormLoading(true);
     const reqPromise = state.form.id ? update(state.form) : add(state.form);
@@ -189,6 +205,21 @@ defineExpose({
         <el-col :span="6">
           <el-form-item label="失败后暂停" prop="pauseAfterFailure">
             <el-switch v-model="state.form.pauseAfterFailure" :active-value="1" :inactive-value="0" />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row>
+        <el-col :span="24">
+          <el-form-item label="运行环境" prop="runEnv">
+            <el-select
+              v-model="runEnvList"
+              multiple
+              clearable
+              placeholder="请选择运行环境，不选表示全部环境"
+              style="width: 100%"
+            >
+              <el-option v-for="item in envOptions" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
           </el-form-item>
         </el-col>
       </el-row>

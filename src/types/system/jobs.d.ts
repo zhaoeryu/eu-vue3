@@ -14,6 +14,7 @@ export interface Jobs extends BaseEntity {
   methodParams?: string;
   pauseAfterFailure: boolean;
   alarmEmail?: string;
+  runEnv?: string;
 }
 
 export interface JobLog extends BaseEntity {

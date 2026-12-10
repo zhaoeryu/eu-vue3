@@ -8,6 +8,13 @@ export function page(params: any) {
   });
 }
 
+export function envList() {
+  return request({
+    url: '/api/system/job/envs',
+    method: 'get',
+  });
+}
+
 export function add(data: any) {
   return request({
     url: '/api/system/job',
